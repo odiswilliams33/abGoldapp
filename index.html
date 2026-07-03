@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Gold Buy Calculator</title>
+<style>
+  :root{
+    --bg:#0B0B0A; --surface:#17140F; --surface2:#211C14;
+    --gold:#D4AF37; --goldBright:#F2C94C; --text:#F7F4EC; --textDim:#C9C3B4;
+    --border:#3A3225; --red:#EB5757; --onAccent:#1a1200;
+    --warn:#F2994A; --warnBg:rgba(242,153,74,0.14); --onWarn:#1a1200;
+  }
+  [data-theme="light"]{
+    --bg:#F4F7FC; --surface:#FFFFFF; --surface2:#EAF1FC;
+    --gold:#2563EB; --goldBright:#1D4ED8; --text:#0F172A; --textDim:#5B6B85;
+    --border:#CBD8EC; --red:#DC2626; --onAccent:#FFFFFF;
+    --warn:#C2410C; --warnBg:rgba(194,65,12,0.10); --onWarn:#FFFFFF;
+  }
+  [data-theme="grey"]{
+    --bg:#141414; --surface:#1E1E1E; --surface2:#2A2A2A;
+    --gold:#9E9E9E; --goldBright:#F5F5F5; --text:#F2F2F2; --textDim:#B5B5B5;
+    --border:#4A4A4A; --red:#D6D6D6; --onAccent:#141414;
+    --warn:#FFFFFF; --warnBg:rgba(255,255,255,0.12); --onWarn:#141414;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--bg);}
+  body{
+    font-family:-apple-system,"SF Pro Text",system-ui,sans-serif;
+    color:var(--text); min-height:100vh;
+    padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 60px max(16px, env(safe-area-inset-left));
+  }
+  .wrap{max-width:1180px;margin:0 auto;}
+  .layout{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap;}
+  .mainCol{flex:1 1 640px;min-width:0;}
+  .sideCol{flex:0 0 300px;position:sticky;top:20px;}
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:12px;}
+  .brand{display:flex;align-items:center;gap:12px;}
+  .mark{width:42px;height:42px;border-radius:50%;background:linear-gradient(145deg,var(--goldBright),var(--gold));display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--onAccent);font-size:20px;flex-shrink:0;}
+  h1{font-size:22px;margin:0;letter-spacing:.3px;font-weight:800;}
+  .sub{margin:0;color:var(--textDim);font-size:13px;}
+  button{font-family:inherit;}
+  .themeBtn{border:2px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:10px 16px;font-size:15px;font-weight:700;cursor:pointer;}
+  .themeSwitch{display:flex;gap:6px;flex-wrap:wrap;}
+  .themeOpt{border:2px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:9px 14px;font-size:14px;font-weight:700;cursor:pointer;}
+  .themeOpt.active{border-color:var(--gold);background:var(--surface2);color:var(--goldBright);}
+  .tabbar{display:flex;gap:8px;margin-bottom:20px;}
+  .tabBtn{flex:0 0 auto;font-size:16px;font-weight:800;padding:12px 22px;border-radius:12px;border:2px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;}
+  .tabBtn.active{border-color:var(--gold);background:var(--gold);color:var(--onAccent);}
+  .resultCard{background:var(--surface2);border:2px solid var(--gold);border-radius:18px;padding:24px 20px;text-align:center;margin-bottom:18px;}
+  .resultLabel{font-size:16px;font-weight:700;color:var(--textDim);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:6px;}
+  .resultValue{font-size:58px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:var(--goldBright);word-break:break-word;}
+  .resultSub{margin-top:10px;font-size:16px;color:var(--textDim);font-variant-numeric:tabular-nums;}
+  .card{background:var(--surface);border:2px solid var(--border);border-radius:18px;padding:18px;margin-bottom:16px;}
+  .field{margin-bottom:18px;}
+  .field:last-child{margin-bottom:0;}
+  .field.twoCol{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .field.twoCol > div{min-width:0;}
+  label{display:block;font-size:17px;font-weight:700;margin-bottom:8px;}
+  input[type="number"], input[type="text"], input[type="date"]{
+    width:100%;font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;
+    padding:14px;border-radius:12px;border:2px solid var(--border);background:var(--bg);color:var(--text);
+  }
+  input[type="text"]{font-size:20px;}
+  input::placeholder{color:var(--textDim);font-weight:500;opacity:0.85;}
+  input:focus-visible{outline:3px solid var(--goldBright);outline-offset:1px;border-color:var(--gold);}
+  .inputMed{font-size:20px !important;padding:12px 14px !important;}
+  .inputSmall{font-size:20px !important;padding:10px 12px !important;border-radius:10px !important;}
+  .seg{display:flex;flex-wrap:wrap;gap:8px;}
+  .segBtn{flex:1 1 auto;min-width:64px;font-size:18px;font-weight:700;padding:12px 10px;border-radius:12px;border:2px solid var(--border);background:var(--bg);color:var(--text);cursor:pointer;}
+  .segBtn.active{background:var(--gold);border-color:var(--gold);color:var(--onAccent);}
+  .segBtnSmall{flex:1 1 auto;min-width:50px;font-size:15px;font-weight:700;padding:8px;border-radius:10px;border:2px solid var(--border);background:var(--bg);color:var(--text);cursor:pointer;}
+  .segBtnSmall.active{background:var(--gold);border-color:var(--gold);color:var(--onAccent);}
+  .unitToggle{display:flex;gap:8px;margin-top:8px;}
+  .unitBtn{flex:1;font-size:16px;font-weight:700;padding:10px;border-radius:10px;border:2px solid var(--border);background:var(--bg);color:var(--text);cursor:pointer;}
+  .unitBtn.active{border-color:var(--gold);background:var(--surface2);color:var(--goldBright);}
+  .unitBtn.warnActive{border-color:var(--warn) !important;background:var(--warn) !important;color:var(--onWarn) !important;}
+  .unitWarning{margin-top:10px;padding:12px 14px;border:2px dashed var(--warn);border-radius:12px;background:var(--warnBg);color:var(--warn);font-weight:800;font-size:15px;display:flex;align-items:center;gap:8px;}
+  .unitBtnSmall{flex:1;font-size:14px;font-weight:700;padding:8px;border-radius:8px;border:2px solid var(--border);background:var(--bg);color:var(--text);cursor:pointer;}
+  .unitBtnSmall.active{border-color:var(--gold);background:var(--surface2);color:var(--goldBright);}
+  .unitBtnSmall.warnActive{border-color:var(--warn) !important;background:var(--warn) !important;color:var(--onWarn) !important;}
+  .saveBtn{width:100%;font-size:20px;font-weight:800;padding:16px;border-radius:14px;border:none;background:var(--gold);color:var(--onAccent);cursor:pointer;margin-top:4px;}
+  .sectionTitle{font-size:18px;font-weight:800;margin:4px 0 10px;display:flex;justify-content:space-between;}
+  .clearLink{background:none;border:none;color:var(--red);font-weight:700;font-size:15px;cursor:pointer;text-decoration:underline;}
+  .historyItem{display:flex;gap:16px;padding:18px 6px;border-bottom:1px solid var(--border);align-items:center;flex-wrap:wrap;}
+  .karatBadge{flex:0 0 96px;text-align:center;background:var(--surface2);border:2px solid var(--gold);border-radius:14px;padding:12px 6px;}
+  .karatBadgeMain{font-size:26px;font-weight:800;color:var(--goldBright);line-height:1.1;}
+  .karatBadgeSub{font-size:13px;font-weight:700;color:var(--textDim);margin-top:2px;}
+  .historyGrid{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px 18px;align-items:start;min-width:200px;}
+  .historyGrid > div{min-width:0;}
+  .statLabel{font-size:12px;font-weight:700;color:var(--textDim);text-transform:uppercase;letter-spacing:.8px;margin-bottom:2px;}
+  .statValue{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;}
+  .statValueBig{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--goldBright);}
+  .historyActions{display:flex;flex-direction:column;gap:8px;flex:0 0 auto;}
+  .iconBtn{background:none;border:2px solid var(--border);color:var(--text);border-radius:10px;width:44px;height:44px;font-size:18px;font-weight:800;cursor:pointer;}
+  .historyEmpty{color:var(--textDim);font-size:16px;padding:8px 4px;}
+  .editBox{padding:16px 6px;border-bottom:1px solid var(--border);background:var(--surface2);border-radius:12px;}
+  .editGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:14px;}
+  .editGrid > div{min-width:0;}
+  .editLabel{display:block;font-size:13px;font-weight:700;color:var(--textDim);margin-bottom:6px;text-transform:uppercase;letter-spacing:.6px;}
+  .editActions{display:flex;gap:10px;justify-content:flex-end;}
+  .editSaveBtn{background:var(--gold);color:var(--onAccent);border:none;border-radius:10px;padding:10px 18px;font-size:15px;font-weight:800;cursor:pointer;}
+  .editCancelBtn{background:none;border:2px solid var(--border);color:var(--text);border-radius:10px;padding:10px 18px;font-size:15px;font-weight:700;cursor:pointer;}
+  .editPreview{font-size:15px;color:var(--textDim);margin-bottom:12px;}
+  .status{text-align:center;font-size:13px;color:var(--textDim);margin-top:14px;}
+  .placard{background:linear-gradient(180deg,var(--surface2),var(--surface));border:3px solid var(--gold);border-radius:14px;padding:22px 18px 18px;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,0.25);}
+  .placardInset{border:1px solid var(--gold);border-radius:8px;padding:16px 12px;}
+  .totalLabel{font-size:14px;font-weight:800;color:var(--textDim);text-transform:uppercase;letter-spacing:2px;margin-bottom:10px;}
+  .totalValue{font-size:44px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--goldBright);line-height:1.05;word-break:break-word;}
+  .totalDivider{height:1px;background:var(--border);margin:14px 0;}
+  .totalMeta{font-size:15px;color:var(--textDim);line-height:1.6;font-variant-numeric:tabular-nums;}
+  .resetBtn{margin-top:16px;width:100%;background:none;border:2px solid var(--border);color:var(--textDim);border-radius:10px;padding:10px 14px;font-size:14px;font-weight:700;cursor:pointer;}
+  .confirmBox{margin-top:16px;text-align:left;}
+  .confirmText{font-size:13px;color:var(--textDim);margin-bottom:10px;display:block;}
+  .confirmRow{display:flex;gap:8px;}
+  .confirmBtn{flex:1;background:none;border:2px solid var(--red);color:var(--red);border-radius:10px;padding:9px 10px;font-size:14px;font-weight:700;cursor:pointer;}
+  .cancelBtn{flex:1;background:none;border:2px solid var(--border);color:var(--text);border-radius:10px;padding:9px 10px;font-size:14px;font-weight:700;cursor:pointer;}
+  .reportHeader{display:grid;grid-template-columns:auto 1fr 1fr;gap:16px;}
+  .reportHeader > div{min-width:0;}
+  @media (max-width:640px){
+    .reportHeader{grid-template-columns:1fr;}
+  }
+  input[type="date"]{min-width:0;width:auto;}
+  .reportTitle{font-size:26px;font-weight:800;margin-bottom:4px;}
+  .reportSub{font-size:14px;color:var(--textDim);margin-bottom:18px;}
+  table{width:100%;border-collapse:collapse;margin-top:8px;}
+  th{text-align:left;font-size:13px;font-weight:800;color:var(--textDim);text-transform:uppercase;letter-spacing:.6px;padding:8px 10px;border-bottom:2px solid var(--border);}
+  td{padding:12px 10px;border-bottom:1px solid var(--border);font-size:17px;font-variant-numeric:tabular-nums;}
+  .tdKarat{font-weight:800;color:var(--goldBright);}
+  .totalRow{font-weight:800;font-size:19px;}
+  .actionsRow{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;}
+  .exportBtn{flex:1 1 200px;background:var(--gold);color:var(--onAccent);border:none;border-radius:12px;padding:14px 18px;font-size:17px;font-weight:800;cursor:pointer;}
+  .exportBtnAlt{flex:1 1 200px;background:none;border:2px solid var(--gold);color:var(--goldBright);border-radius:12px;padding:14px 18px;font-size:17px;font-weight:800;cursor:pointer;}
+  @media print{
+    .no-print{display:none !important;}
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var TROY_OZ_TO_G = 31.1034768;
+  var DWT_TO_G = 1.55517384;
+  var KARATS = [24,22,18,14,10];
+  var UNIT_SUFFIX = { g:"g", dwt:"dwt", oz:"oz t" };
+
+  function toGrams(weight, unit){
+    var w = parseFloat(weight);
+    if (isNaN(w)) return 0;
+    if (unit==="g") return w;
+    if (unit==="dwt") return w*DWT_TO_G;
+    if (unit==="oz") return w*TROY_OZ_TO_G;
+    return 0;
+  }
+  function fromGrams(g, unit){
+    if (unit==="g") return g;
+    if (unit==="dwt") return g/DWT_TO_G;
+    if (unit==="oz") return g/TROY_OZ_TO_G;
+    return g;
+  }
+  function fmtWeight(g, unit){
+    var d = unit==="oz" ? 3 : 2;
+    return fromGrams(g,unit).toFixed(d) + " " + UNIT_SUFFIX[unit];
+  }
+  function fmtMoney(n){
+    if (!isFinite(n)) n = 0;
+    return "$" + n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+  }
+  function fmtDate(iso){
+    var d = new Date(iso);
+    return d.toLocaleDateString(undefined,{month:"short",day:"numeric"}) + " · " +
+      d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});
+  }
+  function fmtDateLong(iso){
+    if (!iso) return "";
+    var parts = iso.split("-").map(Number);
+    var dt = new Date(parts[0], (parts[1]||1)-1, parts[2]||1);
+    return dt.toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"});
+  }
+  function todayISO(){
+    var d = new Date();
+    var off = d.getTimezoneOffset();
+    var local = new Date(d.getTime() - off*60000);
+    return local.toISOString().slice(0,10);
+  }
+  function esc(s){
+    return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+  function calc(o){
+    var purityFraction = o.customKaratMode ? (parseFloat(o.customPurity)||0)/100 : o.karat/24;
+    var purityPct = o.customKaratMode ? (parseFloat(o.customPurity)||0) : (o.karat/24)*100;
+    var purityLabel = o.customKaratMode ? (o.customPurity + "%") : (o.karat + "K");
+    var grams = toGrams(o.weight, o.unit);
+    var spotNum = parseFloat(o.spot)||0;
+    var pctNum = parseFloat(o.pct)||0;
+    var pricePerGramPure = spotNum / TROY_OZ_TO_G;
+    var meltValue = grams * pricePerGramPure * purityFraction;
+    var offerPrice = meltValue * (pctNum/100);
+    return { purityFraction:purityFraction, purityPct:purityPct, purityLabel:purityLabel, grams:grams,
+      spotNum:spotNum, pctNum:pctNum, meltValue:meltValue, offerPrice:offerPrice };
+  }
+  // The live calculator state stores spotPrice/buyPct (matching their input labels),
+  // while calc() and saved history entries use spot/pct. This bridges the two so the
+  // live result always reflects what's actually typed in.
+  function liveCalc(){
+    return calc({
+      weight: state.weight, unit: state.unit, karat: state.karat,
+      customKaratMode: state.customKaratMode, customPurity: state.customPurity,
+      spot: state.spotPrice, pct: state.buyPct
+    });
+  }
+  function karatCalcPct(){
+    var v = parseFloat(state.karatCalcInput);
+    if (isNaN(v)) return "0.00";
+    return ((v/24)*100).toFixed(2);
+  }
+  // For preset karats ("14K"), show the karat label plus its precise percentage.
+  // For custom-purity entries, the label IS a percentage already — showing it twice
+  // (e.g. "36% (36.00%)") is redundant, so just show the precise number once.
+  function purityDisplay(h, r){
+    if (h.customKaratMode) return r.purityPct.toFixed(2) + "%";
+    return r.purityLabel + " (" + r.purityPct.toFixed(2) + "%)";
+  }
+
+  // ---------- State ----------
+  var state = {
+    theme:"dark", tab:"calculator",
+    spotPrice:"2400", buyPct:"85", karat:14, customKaratMode:false, customPurity:"58.33",
+    weight:"", unit:"g",
+    history:[],
+    reportDate: todayISO(), buyerName:"", sellerName:"",
+    karatCalcInput:"",
+    editingId:null, editDraft:null,
+    confirmReset:false, savedFlash:false, copyFlash:false
+  };
+
+  function loadState(){
+    try{
+      var raw = localStorage.getItem("gold-calc-settings");
+      if (raw){
+        var s = JSON.parse(raw);
+        for (var k in s){ if (k in state) state[k] = s[k]; }
+      }
+    }catch(e){}
+    try{
+      var h = localStorage.getItem("gold-calc-history");
+      if (h) state.history = JSON.parse(h);
+    }catch(e){}
+  }
+  function saveSettings(){
+    try{
+      localStorage.setItem("gold-calc-settings", JSON.stringify({
+        theme:state.theme, spotPrice:state.spotPrice, buyPct:state.buyPct, karat:state.karat,
+        customKaratMode:state.customKaratMode, customPurity:state.customPurity, unit:state.unit,
+        reportDate:state.reportDate, buyerName:state.buyerName, sellerName:state.sellerName
+      }));
+    }catch(e){}
+  }
+  function saveHistory(){
+    try{ localStorage.setItem("gold-calc-history", JSON.stringify(state.history)); }catch(e){}
+  }
+
+  // ---------- Actions ----------
+  function setState(patch){
+    Object.assign(state, patch);
+    saveSettings();
+    render();
+  }
+
+  function saveToHistory(){
+    var live = liveCalc();
+    if (live.grams <= 0) return;
+    var entry = {
+      id: Date.now(), weight:state.weight, unit:state.unit, karat:state.karat,
+      customKaratMode:state.customKaratMode, customPurity:state.customPurity,
+      spot: live.spotNum, pct: live.pctNum, ts: new Date().toISOString()
+    };
+    state.history = [entry].concat(state.history).slice(0,200);
+    saveHistory();
+    state.weight = "";
+    saveSettings();
+    state.savedFlash = true;
+    render();
+    var weightEl = document.getElementById("app").querySelector('[data-field="weight"]');
+    if (weightEl) weightEl.focus();
+    setTimeout(function(){ state.savedFlash=false; render(); }, 1200);
+  }
+  function deleteEntry(id){
+    state.history = state.history.filter(function(h){ return h.id !== id; });
+    saveHistory();
+    if (state.editingId === id){ state.editingId=null; state.editDraft=null; }
+    render();
+  }
+  function clearHistory(){
+    state.history = [];
+    saveHistory();
+    state.confirmReset = false;
+    state.editingId = null; state.editDraft = null;
+    render();
+  }
+  function startEdit(id){
+    var h = state.history.find(function(x){ return x.id===id; });
+    if (!h) return;
+    state.editingId = id;
+    state.editDraft = {
+      weight:h.weight, unit:h.unit, karat:h.karat, customKaratMode:h.customKaratMode,
+      customPurity:h.customPurity, spot:String(h.spot), pct:String(h.pct)
+    };
+    render();
+  }
+  function cancelEdit(){ state.editingId=null; state.editDraft=null; render(); }
+  function saveEdit(id){
+    state.history = state.history.map(function(h){
+      if (h.id !== id) return h;
+      return Object.assign({}, h, {
+        weight: state.editDraft.weight, unit: state.editDraft.unit, karat: state.editDraft.karat,
+        customKaratMode: state.editDraft.customKaratMode, customPurity: state.editDraft.customPurity,
+        spot: parseFloat(state.editDraft.spot)||0, pct: parseFloat(state.editDraft.pct)||0,
+        editedTs: new Date().toISOString()
+      });
+    });
+    saveHistory();
+    state.editingId=null; state.editDraft=null;
+    render();
+  }
+
+  function totals(){
+    var t = {total:0, grams:0};
+    state.history.forEach(function(h){
+      var r = calc(h);
+      t.total += r.offerPrice; t.grams += r.grams;
+    });
+    return t;
+  }
+
+  function buildReportText(){
+    var lines = [];
+    lines.push("GOLD PURCHASE SUMMARY");
+    lines.push("Date: " + fmtDateLong(state.reportDate));
+    lines.push("Buyer: " + (state.buyerName || "—"));
+    lines.push("Seller: " + (state.sellerName || "—"));
+    lines.push("");
+    lines.push("Lots:");
+    state.history.forEach(function(h,i){
+      var r = calc(h);
+      lines.push("  " + (i+1) + ". " + purityDisplay(h,r) + " · " + fmtWeight(r.grams, state.unit) + " · spot " + fmtMoney(h.spot) + " · " + fmtMoney(r.offerPrice));
+    });
+    var t = totals();
+    lines.push("");
+    lines.push("Total Lots: " + state.history.length);
+    lines.push("Total Weight: " + fmtWeight(t.grams, state.unit));
+    lines.push("Total Paid: " + fmtMoney(t.total));
+    return lines.join("\n");
+  }
+  function copyReport(){
+    var text = buildReportText();
+    function flash(){ state.copyFlash=true; render(); setTimeout(function(){ state.copyFlash=false; render(); }, 1500); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(flash).catch(function(){
+        fallbackCopy(text); flash();
+      });
+    } else {
+      fallbackCopy(text); flash();
+    }
+  }
+  function fallbackCopy(text){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    try{ document.execCommand("copy"); }catch(e){}
+    document.body.removeChild(ta);
+  }
+  function printReport(){ window.print(); }
+
+  // ---------- Rendering ----------
+  function karatSeg(current, customMode, prefix){
+    var html = '<div class="seg">';
+    KARATS.forEach(function(k){
+      var active = (!customMode && current===k) ? " active" : "";
+      html += '<button class="segBtn'+ (prefix==='edit'?'Small':'') +active+'" data-action="'+prefix+'-set-karat" data-karat="'+k+'">'+k+'K</button>';
+    });
+    var active2 = customMode ? " active" : "";
+    html += '<button class="segBtn'+ (prefix==='edit'?'Small':'') +active2+'" data-action="'+prefix+'-set-custom">'+ (prefix==='edit' ? '%' : 'Other %') +'</button>';
+    html += '</div>';
+    return html;
+  }
+
+  function renderCalculatorTab(){
+    var live = liveCalc();
+    var t = totals();
+
+    var historyHtml;
+    if (state.history.length===0){
+      historyHtml = '<div class="historyEmpty">No confirmed lots yet. They\'ll stay here until you clear them — even after closing the app.</div>';
+    } else {
+      historyHtml = state.history.map(function(h){
+        var r = calc(h);
+        if (state.editingId === h.id){
+          var d = calc(state.editDraft);
+          return '' +
+          '<div class="editBox">' +
+            '<div class="editGrid">' +
+              '<div>' +
+                '<label class="editLabel">Weight</label>' +
+                '<input class="inputSmall" type="number" inputmode="decimal" data-field="edit-weight" value="'+esc(state.editDraft.weight)+'"' +
+                  (state.editDraft.unit!=="g" ? ' style="border-color:var(--warn);border-width:3px;background:var(--warnBg);"' : '') +
+                '>' +
+                '<div class="unitToggle" style="margin-top:6px;">' +
+                  ['g','dwt','oz'].map(function(u){
+                    var isActive = state.editDraft.unit===u;
+                    var cls = 'unitBtnSmall' + (isActive?' active':'') + (isActive && u!=='g' ? ' warnActive' : '');
+                    return '<button class="'+cls+'" data-action="edit-set-unit" data-unit="'+u+'">'+u+'</button>';
+                  }).join('') +
+                '</div>' +
+                (state.editDraft.unit!=="g" ? '<div class="unitWarning" style="margin-top:8px;font-size:13px;padding:8px 10px;">⚠ Not grams — using <strong>'+({dwt:'Pennyweight',oz:'Troy Oz'}[state.editDraft.unit])+'</strong></div>' : '') +
+              '</div>' +
+              '<div>' +
+                '<label class="editLabel">Purity</label>' +
+                karatSeg(state.editDraft.karat, state.editDraft.customKaratMode, 'edit') +
+                (state.editDraft.customKaratMode ? '<input class="inputSmall" style="margin-top:6px;" type="number" inputmode="decimal" placeholder="Purity %" data-field="edit-custompurity" value="'+esc(state.editDraft.customPurity)+'">' : '') +
+              '</div>' +
+              '<div>' +
+                '<label class="editLabel">Spot Price</label>' +
+                '<input class="inputSmall" type="number" inputmode="decimal" data-field="edit-spot" value="'+esc(state.editDraft.spot)+'">' +
+              '</div>' +
+              '<div>' +
+                '<label class="editLabel">Buy %</label>' +
+                '<input class="inputSmall" type="number" inputmode="decimal" data-field="edit-pct" value="'+esc(state.editDraft.pct)+'">' +
+              '</div>' +
+            '</div>' +
+            '<div class="editPreview">New offer price: <strong style="color:var(--goldBright);font-size:18px;">'+fmtMoney(d.offerPrice)+'</strong></div>' +
+            '<div class="editActions">' +
+              '<button class="editCancelBtn" data-action="cancel-edit">Cancel</button>' +
+              '<button class="editSaveBtn" data-action="save-edit" data-id="'+h.id+'">Save Changes</button>' +
+            '</div>' +
+          '</div>';
+        }
+        return '' +
+        '<div class="historyItem">' +
+          '<div class="karatBadge"><div class="karatBadgeMain">'+(h.customKaratMode ? (r.purityPct.toFixed(2)+'%') : esc(r.purityLabel))+'</div><div class="karatBadgeSub">'+(h.customKaratMode ? 'Custom Purity' : (r.purityPct.toFixed(2)+'%'))+'</div></div>' +
+          '<div class="historyGrid">' +
+            '<div><div class="statLabel">Offer Price</div><div class="statValueBig">'+fmtMoney(r.offerPrice)+'</div></div>' +
+            '<div><div class="statLabel">Weight</div><div class="statValue">'+fmtWeight(r.grams, state.unit)+'</div></div>' +
+            '<div><div class="statLabel">Spot Price</div><div class="statValue">'+fmtMoney(h.spot)+'</div></div>' +
+            '<div><div class="statLabel">Buy %</div><div class="statValue">'+h.pct+'%</div></div>' +
+            '<div><div class="statLabel">'+(h.editedTs?'Edited':'Saved')+'</div><div class="statValue">'+fmtDate(h.editedTs||h.ts)+'</div></div>' +
+          '</div>' +
+          '<div class="historyActions">' +
+            '<button class="iconBtn" data-action="start-edit" data-id="'+h.id+'" aria-label="Edit entry">&#9998;</button>' +
+            '<button class="iconBtn" data-action="delete-entry" data-id="'+h.id+'" aria-label="Delete entry">&times;</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    var resetSection;
+    if (state.confirmReset){
+      resetSection = '<div class="confirmBox"><span class="confirmText">Delete all '+state.history.length+' confirmed lots? This can\'t be undone.</span>' +
+        '<div class="confirmRow"><button class="confirmBtn" data-action="clear-confirm-do">Clear</button><button class="cancelBtn" data-action="clear-confirm-cancel">Cancel</button></div></div>';
+    } else if (state.history.length>0){
+      resetSection = '<button class="resetBtn" data-action="clear-confirm-show">Clear All Lots</button>';
+    } else { resetSection = ''; }
+
+    return '' +
+    '<div class="layout">' +
+      '<div class="mainCol">' +
+        '<div class="resultCard">' +
+          '<div class="resultLabel">Offer Price</div>' +
+          '<div class="resultValue">'+fmtMoney(live.offerPrice)+'</div>' +
+          '<div class="resultSub">Paying '+(live.pctNum||0)+'%</div>' +
+        '</div>' +
+        '<div class="card">' +
+          '<div class="field">' +
+            '<label>Weight</label>' +
+            '<input type="number" inputmode="decimal" placeholder="0.0" data-field="weight" value="'+esc(state.weight)+'"' +
+              (state.unit!=="g" ? ' style="border-color:var(--warn);border-width:3px;background:var(--warnBg);"' : '') +
+            '>' +
+            '<div class="unitToggle">' +
+              ['g','dwt','oz'].map(function(u){
+                var names={g:'Grams',dwt:'Pennyweight',oz:'Troy Oz'};
+                var isActive = state.unit===u;
+                var cls = 'unitBtn' + (isActive?' active':'') + (isActive && u!=='g' ? ' warnActive' : '');
+                return '<button class="'+cls+'" data-action="set-unit" data-unit="'+u+'">'+names[u]+'</button>';
+              }).join('') +
+            '</div>' +
+            (state.unit!=="g" ? '<div class="unitWarning">⚠ Not using grams — currently weighing in <strong>'+({dwt:'Pennyweight',oz:'Troy Oz'}[state.unit])+'</strong></div>' : '') +
+          '</div>' +
+          '<div class="field">' +
+            '<label>Purity</label>' +
+            karatSeg(state.karat, state.customKaratMode, 'main') +
+            (state.customKaratMode ? '<div style="margin-top:10px;"><input type="number" inputmode="decimal" placeholder="Purity %" data-field="custompurity" value="'+esc(state.customPurity)+'"></div>' : '') +
+          '</div>' +
+          '<div class="field twoCol">' +
+            '<div><label>Spot Price (per troy oz, 24K)</label><input type="number" inputmode="decimal" data-field="spot" value="'+esc(state.spotPrice)+'"></div>' +
+            '<div><label>Buy Percentage</label><input type="number" inputmode="decimal" data-field="buypct" value="'+esc(state.buyPct)+'"></div>' +
+          '</div>' +
+          '<button class="saveBtn" data-action="save-calc">'+(state.savedFlash?'✓ Saved to History':'Save This Calculation')+'</button>' +
+        '</div>' +
+        '<div class="card">' +
+          '<div class="sectionTitle"><span>Confirmed Lots ('+state.history.length+')</span>' +
+            (state.history.length>0 ? '<button class="clearLink" data-action="clear-confirm-show-top">Clear all</button>' : '') +
+          '</div>' +
+          historyHtml +
+        '</div>' +
+        '<div class="status">Settings and lots save on this device — no internet needed.</div>' +
+      '</div>' +
+      '<div class="sideCol no-print">' +
+        '<div class="placard"><div class="placardInset">' +
+          '<div class="totalLabel">Total of Confirmed Lots</div>' +
+          '<div class="totalValue">'+fmtMoney(t.total)+'</div>' +
+          '<div class="totalDivider"></div>' +
+          '<div class="totalMeta">'+state.history.length+' lot'+(state.history.length===1?'':'s')+'<br>'+fmtWeight(t.grams, state.unit)+'</div>' +
+          resetSection +
+        '</div></div>' +
+        '<div class="card" style="margin-top:16px;margin-bottom:0;">' +
+          '<div class="sectionTitle" style="margin-bottom:12px;"><span>Karat % Calculator</span></div>' +
+          '<label class="editLabel">Karat value</label>' +
+          '<input class="inputMed" type="number" inputmode="decimal" placeholder="e.g. 13.5" data-field="karat-calc" value="'+esc(state.karatCalcInput)+'">' +
+          '<div style="margin-top:14px;text-align:center;">' +
+            '<div class="statLabel">÷ 24K =</div>' +
+            '<div class="karatCalcValue" style="font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--goldBright);">'+karatCalcPct()+'%</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function renderReportTab(){
+    var t = totals();
+    var rows = state.history.length===0
+      ? '<div class="historyEmpty">No confirmed lots to report yet.</div>'
+      : '<table><thead><tr><th>#</th><th>Purity</th><th>Weight</th><th>Spot Price</th><th>Buy %</th><th>Price Paid</th></tr></thead><tbody>' +
+        state.history.map(function(h,i){
+          var r = calc(h);
+          return '<tr><td>'+(i+1)+'</td><td class="tdKarat">'+purityDisplay(h,r)+'</td><td>'+fmtWeight(r.grams, state.unit)+'</td><td>'+fmtMoney(h.spot)+'</td><td>'+h.pct+'%</td><td>'+fmtMoney(r.offerPrice)+'</td></tr>';
+        }).join('') +
+        '<tr><td></td><td class="totalRow">Total</td><td class="totalRow">'+fmtWeight(t.grams, state.unit)+'</td><td></td><td></td><td class="totalRow" style="color:var(--goldBright);">'+fmtMoney(t.total)+'</td></tr>' +
+        '</tbody></table>';
+
+    return '' +
+    '<div class="print-area">' +
+      '<div class="card">' +
+        '<div class="reportTitle">Gold Purchase Summary</div>' +
+        '<div class="reportSub">Fields below are saved automatically and stay filled in until you change them.</div>' +
+        '<div class="reportHeader">' +
+          '<div><label class="editLabel">Date</label><input class="inputMed" type="date" data-field="report-date" value="'+esc(state.reportDate)+'"></div>' +
+          '<div><label class="editLabel">Buyer</label><input class="inputMed" style="width:100%;" type="text" maxlength="25" placeholder="Buyer Name" data-field="buyer-name" value="'+esc(state.buyerName)+'"></div>' +
+          '<div><label class="editLabel">Seller</label><input class="inputMed" style="width:100%;" type="text" maxlength="25" placeholder="Shop/ Seller Name" data-field="seller-name" value="'+esc(state.sellerName)+'"></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="card">' +
+        '<div class="sectionTitle"><span>Lots ('+state.history.length+')</span></div>' +
+        rows +
+        '<div class="actionsRow no-print">' +
+          '<button class="exportBtn" data-action="print-report">Print / Save as PDF</button>' +
+          '<button class="exportBtnAlt" data-action="copy-report">'+(state.copyFlash?'✓ Copied — paste to share':'Copy Summary to Share')+'</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function render(){
+    var app = document.getElementById("app");
+    document.documentElement.setAttribute("data-theme", state.theme);
+    app.setAttribute("data-theme", state.theme);
+
+    var html = '' +
+    '<div class="wrap">' +
+      '<div class="topbar no-print">' +
+        '<div class="brand"><div class="mark">Au</div><div><h1>Gold Buy Calculator</h1><p class="sub">Weight × purity × spot → offer price</p></div></div>' +
+        '<div class="themeSwitch">' +
+          '<button class="themeOpt'+(state.theme==="dark"?" active":"")+'" data-action="set-theme" data-theme="dark">● Dark</button>' +
+          '<button class="themeOpt'+(state.theme==="light"?" active":"")+'" data-action="set-theme" data-theme="light">☀ Light</button>' +
+          '<button class="themeOpt'+(state.theme==="grey"?" active":"")+'" data-action="set-theme" data-theme="grey">◐ Greyscale</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="tabbar no-print">' +
+        '<button class="tabBtn'+(state.tab==="calculator"?" active":"")+'" data-action="set-tab" data-tab="calculator">Calculator</button>' +
+        '<button class="tabBtn'+(state.tab==="report"?" active":"")+'" data-action="set-tab" data-tab="report">Summary Report</button>' +
+      '</div>' +
+      (state.tab==="calculator" ? renderCalculatorTab() : renderReportTab()) +
+    '</div>';
+
+    // preserve focus/selection across re-render
+    var active = document.activeElement;
+    var field = active && active.getAttribute ? active.getAttribute("data-field") : null;
+    var selStart = active && active.selectionStart;
+    var selEnd = active && active.selectionEnd;
+
+    app.innerHTML = html;
+
+    if (field){
+      var el = app.querySelector('[data-field="'+field+'"]');
+      if (el){
+        el.focus();
+        if (selStart!=null && el.setSelectionRange){
+          try{ el.setSelectionRange(selStart, selEnd); }catch(e){}
+        }
+      }
+    }
+  }
+
+  // ---------- Event delegation ----------
+  function onClick(e){
+    var el = e.target.closest("[data-action]");
+    if (!el) return;
+    var action = el.getAttribute("data-action");
+    var id = el.getAttribute("data-id");
+    if (id) id = Number(id);
+
+    switch(action){
+      case "set-theme": setState({theme: el.getAttribute("data-theme")}); break;
+      case "set-tab": setState({tab: el.getAttribute("data-tab")}); break;
+      case "set-unit": setState({unit: el.getAttribute("data-unit")}); break;
+      case "main-set-karat": setState({customKaratMode:false, karat: Number(el.getAttribute("data-karat"))}); break;
+      case "main-set-custom": setState({customKaratMode:true}); break;
+      case "save-calc": saveToHistory(); break;
+      case "start-edit": startEdit(id); break;
+      case "delete-entry": deleteEntry(id); break;
+      case "cancel-edit": cancelEdit(); break;
+      case "save-edit": saveEdit(id); break;
+      case "edit-set-unit": state.editDraft.unit = el.getAttribute("data-unit"); render(); break;
+      case "edit-set-karat": state.editDraft.customKaratMode=false; state.editDraft.karat=Number(el.getAttribute("data-karat")); render(); break;
+      case "edit-set-custom": state.editDraft.customKaratMode=true; render(); break;
+      case "clear-confirm-show":
+      case "clear-confirm-show-top": state.confirmReset=true; render(); break;
+      case "clear-confirm-cancel": state.confirmReset=false; render(); break;
+      case "clear-confirm-do": clearHistory(); break;
+      case "print-report": printReport(); break;
+      case "copy-report": copyReport(); break;
+    }
+  }
+
+  function updateLiveDisplays(){
+    var app = document.getElementById("app");
+    // Update the main offer-price result without rebuilding the DOM (keeps focus intact).
+    var live = liveCalc();
+    var resultValueEl = app.querySelector(".resultValue");
+    var resultSubEl = app.querySelector(".resultSub");
+    if (resultValueEl) resultValueEl.textContent = fmtMoney(live.offerPrice);
+    if (resultSubEl) resultSubEl.textContent = "Paying " + (live.pctNum||0) + "%";
+
+    // Update the edit-mode preview price, if an entry is being edited.
+    if (state.editingId!=null && state.editDraft){
+      var d = calc(state.editDraft);
+      var previewEl = app.querySelector(".editPreview strong");
+      if (previewEl) previewEl.textContent = fmtMoney(d.offerPrice);
+    }
+
+    var kcEl = app.querySelector(".karatCalcValue");
+    if (kcEl) kcEl.textContent = karatCalcPct() + "%";
+  }
+
+  function onInput(e){
+    var field = e.target.getAttribute("data-field");
+    if (!field) return;
+    var val = e.target.value;
+    switch(field){
+      case "weight": state.weight=val; break;
+      case "spot": state.spotPrice=val; break;
+      case "buypct": state.buyPct=val; break;
+      case "custompurity": state.customPurity=val; break;
+      case "edit-weight": state.editDraft.weight=val; break;
+      case "edit-spot": state.editDraft.spot=val; break;
+      case "edit-pct": state.editDraft.pct=val; break;
+      case "edit-custompurity": state.editDraft.customPurity=val; break;
+      case "karat-calc": state.karatCalcInput=val; updateLiveDisplays(); return;
+      case "report-date": state.reportDate=val; saveSettings(); return;
+      case "buyer-name": state.buyerName=val; saveSettings(); return;
+      case "seller-name": state.sellerName=val; saveSettings(); return;
+      default: return;
+    }
+    saveSettings();
+    updateLiveDisplays();
+  }
+
+  loadState();
+  document.getElementById("app").addEventListener("click", onClick);
+  document.getElementById("app").addEventListener("input", onInput);
+  render();
+
+  if ("serviceWorker" in navigator){
+    window.addEventListener("load", function(){
+      navigator.serviceWorker.register("sw.js").catch(function(){});
+    });
+  }
+})();
+</script>
+</body>
+</html>
